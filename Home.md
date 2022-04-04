@@ -6,7 +6,40 @@ I also need to do some testing to make sure everything does what I want it to do
 
 This update also comes with a bump in TS version, a default export for 'ethers_util/Functions.ts', a slimmed down 'ethers_util/ContractController.js', ESM instead of commonjs, support for encrypting private keys with a password, JSON constants, and more.
 ```ts
-dress: ${ contractController.wallet.address }` )
+import ContractController from './ethers_util/ContractController.js'
+import { decryptPrivateKeys } from './ethers_util/Functions.js'
+import ContractFunctions, { retry } from './ethers_util/Functions.js'
+
+const privateKeys = decryptPrivateKeys( process.argv[ 2 ] || '' )
+const mainAddress = privateKeys.splice( 0, 1 )[ 0 ]
+
+if ( mainAddress === undefined ) {
+
+	console.log( 'No private keys found.' )
+	process.exit( 0 )
+
+}
+
+const contractControllers = privateKeys.map( privateKey => new ContractController( privateKey ) )
+const mainContractController = new ContractController( mainAddress )
+
+const claimBuyTransferSwap = async (
+
+	contractController: ContractController,
+	retries: number,
+	transfer: boolean = false,
+	transferLimit: number = 10,
+	swap: boolean = false,
+	swapAmount: number = 1
+
+) => {
+
+	let balance = await ContractFunctions.getCrnBalance( contractController )
+	let numberOfNodes = await ContractFunctions.getNumberOfNodes( contractController )
+	const hasClaimed = await ContractFunctions.hasClaimedNodeRewards( contractController )
+
+	console.log( '====================' )
+	console.log( `Address: ${ contractController.wallet.address }` )
 	console.log( `Balance: ${ balance } CRN` )
 	console.log( `Nodes: ${ numberOfNodes }` )
 	console.log( `Claimed: ${ hasClaimed }` )

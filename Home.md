@@ -97,4 +97,4 @@ claimBuyTransferSwap( mainContractController, 5 )
 for ( const contractController of contractControllers )
 	claimBuyTransferSwap( contractController, 5, true )
 ```
-After I confirm that everything is working, I'll probably add a DB for tracking transactions and switch to JSON for the private keys.
+After I confirm that everything is working, I'll probably add a DB for tracking transactions and switch to JSON for the private keys for automatic encrypting. It will make the file a bit more complex but it will be a nice QoL improvement.

@@ -7,8 +7,7 @@ I also need to do some testing to make sure everything does what I want it to do
 This update also comes with a bump in TS version, a default export for 'ethers_util/Functions.ts', a slimmed down 'ethers_util/ContractController.js', ESM instead of commonjs, support for encrypting private keys with a password, JSON constants, and more.
 ```ts
 import ContractController from './ethers_util/ContractController.js'
-import { decryptPrivateKeys } from './ethers_util/Functions.js'
-import ContractFunctions, { retry } from './ethers_util/Functions.js'
+import ContractFunctions, { decryptPrivateKeys, retry } from './ethers_util/Functions.js'
 
 const privateKeys = decryptPrivateKeys( process.argv[ 2 ] || '' )
 const mainAddress = privateKeys.splice( 0, 1 )[ 0 ]

@@ -5,6 +5,8 @@ claim -> buy -> transfer -> swap (for gas)
 The swapping function isn't done yet but it will look incredibly similar to the rest of the code.
 
 I also need to do some testing to make sure everything does what I want it to do.
+
+This update also comes with a bump in TS version, a default export for 'ethers_util/Functions.ts', a slimmed down 'ethers_util/ContractController.js', ESM instead of commonjs, and support for encrypting private keys with a password.
 ```ts
 import ContractController from './ethers_util/ContractController.js'
 import { decryptPrivateKeys } from './ethers_util/Functions.js'

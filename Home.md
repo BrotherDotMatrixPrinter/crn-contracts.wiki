@@ -4,10 +4,10 @@ claim -> buy -> transfer -> swap (for gas)
 
 I also need to do some testing to make sure everything does what I want it to do.
 
-This update moves all of the main functions to the ContractController class and gives everything an overall more unified implementation.
+This update moves all of the main functions to the ContractController class, gives everything an overall more unified implementation, and provides complete/fail states for contract calls.
 ```ts
 import { Env } from '../JsonImporter.js'
-import ContractController from './ContractController.js'
+import ContractController, { Response } from './ContractController.js'
 
 const claimBuyTransferSwap = async (
 
@@ -20,25 +20,25 @@ const claimBuyTransferSwap = async (
 
 ) => {
 
-	let balance = await contractController.getBalance()
-	const numberOfNodes = await contractController.getNumberOfNodes()
-	const hasClaimed = await contractController.hasClaimed()
+	let balance = await contractController.getBalance() as Response< number >
+	const numberOfNodes = await contractController.getNumberOfNodes() as Response< number >
+	const hasClaimed = await contractController.hasClaimed() as Response< boolean >
 
 	console.log( '====================' )
 	console.log( `Address: ${ contractController.walletAddress }` )
 	console.log( `Balance: ${ balance } CRN` )
 	console.log( `Nodes: ${ numberOfNodes }` )
 
-	if ( claim && hasClaimed === false ) {
+	if ( claim && hasClaimed.complete && hasClaimed.data === false ) {
 
 		console.log( 'Claiming...' )
 
-		if ( await contractController.claim() === -1 )
+		if ( ! ( await contractController.claim() ).complete )
 			console.log( 'Failed to claim' )
 
 		else {
 
-			balance = await contractController.getBalance()
+			balance = await contractController.getBalance() as Response< number >
 
 			console.log( 'Finished claiming' )
 			console.log( `Balance: ${ balance } CRN` )
@@ -47,11 +47,11 @@ const claimBuyTransferSwap = async (
 
 	}
 
-	while ( buy && balance >= 20 ) {
+	while ( buy && balance.complete && balance.data >= 20 ) {
 
 		console.log( 'Buying node...' )
 
-		if ( await contractController.buyNode() === -1 ) {
+		if ( ! ( await contractController.buyNode() ).complete ) {
 
 			console.log( 'Failed to buy node' )
 
@@ -59,7 +59,7 @@ const claimBuyTransferSwap = async (
 
 		} else {
 
-			balance = await contractController.getBalance()
+			balance = await contractController.getBalance() as Response< number >
 
 			console.log( 'Finished buying node' )
 			console.log( `Balance: ${ balance } CRN` )
@@ -68,18 +68,18 @@ const claimBuyTransferSwap = async (
 
 	}
 
-	if ( transfer && balance >= Env.TRANSFER_LIMIT + Env.SWAP_AMOUNT ) {
+	if ( transfer && balance.complete && balance.data >= Env.TRANSFER_LIMIT + Env.SWAP_AMOUNT ) {
 
-		const amount = balance - Env.SWAP_AMOUNT
+		const amount = balance.data - Env.SWAP_AMOUNT
 
 		console.log( 'Transferring...' )
 
-		if ( await contractController.transferCrn( amount.toString(), to ) === -1 )
+		if ( ! ( await contractController.transferCrn( amount.toString(), to ) ).complete )
 			console.log( 'Failed to transfer' )
 
 		else {
 
-			balance = await contractController.getBalance()
+			balance = await contractController.getBalance() as Response< number >
 
 			console.log( 'Finished transferring' )
 			console.log( `Balance: ${ balance } CRN` )
@@ -88,16 +88,16 @@ const claimBuyTransferSwap = async (
 
 	}
 
-	if ( swap && balance >= Env.SWAP_AMOUNT ) {
+	if ( swap && balance.complete && balance.data >= Env.SWAP_AMOUNT ) {
 
 		console.log( 'Swapping...' )
 
-		if ( await contractController.swapCrnForCro( Env.SWAP_AMOUNT.toString() ) === -1 )
+		if ( ! ( await contractController.swapCrnForCro( Env.SWAP_AMOUNT.toString() ) ).complete )
 			console.log( 'Failed to swap' )
 
 		else {
 
-			balance = await contractController.getBalance()
+			balance = await contractController.getBalance() as Response< number >
 
 			console.log( 'Finished swapping' )
 			console.log( `Balance: ${ balance } CRN` )

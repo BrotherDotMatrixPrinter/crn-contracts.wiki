@@ -4,95 +4,102 @@ claim -> buy -> transfer -> swap (for gas)
 
 I also need to do some testing to make sure everything does what I want it to do.
 
-This update also comes with a bump in TS version, a default export for 'ethers_util/Functions.ts', a slimmed down 'ethers_util/ContractController.js', ESM instead of commonjs, support for encrypting private keys with a password, JSON constants, and more.
+This update moves all of the main functions to the ContractController class and gives everything an overall more unified implementation.
 ```ts
-import ContractController from './ethers_util/ContractController.js'
-import ContractFunctions, { decryptPrivateKeys, retry } from './ethers_util/Functions.js'
-
-const privateKeys = decryptPrivateKeys( process.argv[ 2 ] || '' )
-const mainAddress = privateKeys.splice( 0, 1 )[ 0 ]
-
-if ( mainAddress === undefined ) {
-
-	console.log( 'No private keys found.' )
-	process.exit( 0 )
-
-}
-
-const contractControllers = privateKeys.map( privateKey => new ContractController( privateKey ) )
-const mainContractController = new ContractController( mainAddress )
-
-const claimBuyTransferSwap = async (
+import { Env } from '../JsonImporter.js'
+import ContractController from './ContractController.js'
+export const claimBuyTransferSwap = async (
 
 	contractController: ContractController,
-	retries: number,
+	to: string,
+	claim: boolean = false,
+	buy: boolean = false,
 	transfer: boolean = false,
-	transferLimit: number = 10,
-	swap: boolean = false,
-	swapAmount: number = 1
+	swap: boolean = false
 
 ) => {
 
-	let balance = await ContractFunctions.getCrnBalance( contractController )
-	let numberOfNodes = await ContractFunctions.getNumberOfNodes( contractController )
-	const hasClaimed = await ContractFunctions.hasClaimedNodeRewards( contractController )
+	let balance = await contractController.getBalance()
+	const numberOfNodes = await contractController.getNumberOfNodes()
+	const hasClaimed = await contractController.hasClaimed()
 
 	console.log( '====================' )
-	console.log( `Address: ${ contractController.wallet.address }` )
+
+	console.log( `Address: ${ contractController.walletAddress }` )
 	console.log( `Balance: ${ balance } CRN` )
 	console.log( `Nodes: ${ numberOfNodes }` )
-	console.log( `Claimed: ${ hasClaimed }` )
 
-	if ( ! hasClaimed ) {
+	if ( claim && hasClaimed === false ) {
 
 		console.log( 'Claiming...' )
 
-		if ( ! await retry( retries, () => ContractFunctions.claimNodeRewards( contractController ) ) )
+		if ( await contractController.claim() === -1 )
 			console.log( 'Failed to claim' )
 
-	}
+		else {
 
-	if ( balance >= 20 && numberOfNodes < 100 ) console.log( 'Buying node...' )
+			balance = await contractController.getBalance()
 
-	while ( balance >= 20 && numberOfNodes < 100 )
-		if ( await retry( retries, () => ContractFunctions.buyNode( contractController ) ) ) {
-
-			balance = balance - 20
-			numberOfNodes = numberOfNodes + 1
-
-		} else {
-
-			console.log( 'Failed to buy node' )
-
-			break
+			console.log( 'Finished claiming' )
+			console.log( `Balance: ${ balance } CRN` )
 
 		}
 
-	console.log( `Balance: ${ balance }` )
-	console.log( `Nodes: ${ numberOfNodes }` )
+	}
 
-	if ( balance - ( swap ? swapAmount : 0 ) >= transferLimit && transfer ) {
+	while ( buy && ( typeof balance === 'number' && balance >= 20 ) ) {
 
-		console.log( 'Transferring...' )
+		console.log( 'Buying node...' )
 
-		if ( ! await retry( retries, () => ContractFunctions.transferCrn( contractController, balance - swapAmount, mainAddress ) ) )
-			console.log( 'Failed to transfer' )
-		else balance = balance - swapAmount
+		if ( await contractController.buyNode() === -1 )
+			console.log( 'Failed to buy node' )
 
-		if ( swap ) console.log( 'Swapping...' )
+		else {
 
-		if ( ! await retry( retries, () => ContractFunctions.swapCrnForCro( contractController ) ) )
-			console.log( 'Failed to swap' )
+			balance = await contractController.getBalance()
+			console.log( 'Finished buying node' )
+			console.log( `Balance: ${ balance } CRN` )
+
+		}
 
 	}
 
-	console.log( '====================' )
+	if ( transfer && balance >= Env.TRANSFER_LIMIT + Env.SWAP_AMOUNT ) {
+
+		const amount = ( balance as number ) - Env.SWAP_AMOUNT
+
+		console.log( 'Transferring...' )
+
+		if ( await contractController.transferCrn( amount.toString(), to ) === -1 )
+			console.log( 'Failed to transfer' )
+
+		else {
+
+			balance = await contractController.getBalance()
+			console.log( 'Finished transferring' )
+			console.log( `Balance: ${ balance } CRN` )
+
+		}
+
+	}
+
+	if ( swap && balance >= Env.SWAP_AMOUNT ) {
+
+		console.log( 'Swapping...' )
+
+		if ( await contractController.swapCrnForCro( Env.SWAP_AMOUNT.toString() ) === -1 )
+			console.log( 'Failed to swap' )
+
+		else {
+
+			balance = await contractController.getBalance()
+			console.log( 'Finished swapping' )
+			console.log( `Balance: ${ balance } CRN` )
+
+		}
+
+	}
 
 }
-
-claimBuyTransferSwap( mainContractController, 5 )
-
-for ( const contractController of contractControllers )
-	claimBuyTransferSwap( contractController, 5, true )
 ```
 After I confirm that everything is working, I'll probably add a DB for tracking transactions.

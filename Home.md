@@ -9,7 +9,7 @@ This update moves all of the main functions to the ContractController class and 
 import { Env } from '../JsonImporter.js'
 import ContractController from './ContractController.js'
 
-export const claimBuyTransferSwap = async (
+const claimBuyTransferSwap = async (
 
 	contractController: ContractController,
 	to: string,
@@ -25,7 +25,6 @@ export const claimBuyTransferSwap = async (
 	const hasClaimed = await contractController.hasClaimed()
 
 	console.log( '====================' )
-
 	console.log( `Address: ${ contractController.walletAddress }` )
 	console.log( `Balance: ${ balance } CRN` )
 	console.log( `Nodes: ${ numberOfNodes }` )
@@ -52,12 +51,16 @@ export const claimBuyTransferSwap = async (
 
 		console.log( 'Buying node...' )
 
-		if ( await contractController.buyNode() === -1 )
+		if ( await contractController.buyNode() === -1 ) {
+
 			console.log( 'Failed to buy node' )
 
-		else {
+			break
+
+		} else {
 
 			balance = await contractController.getBalance()
+
 			console.log( 'Finished buying node' )
 			console.log( `Balance: ${ balance } CRN` )
 
@@ -77,6 +80,7 @@ export const claimBuyTransferSwap = async (
 		else {
 
 			balance = await contractController.getBalance()
+
 			console.log( 'Finished transferring' )
 			console.log( `Balance: ${ balance } CRN` )
 
@@ -94,12 +98,15 @@ export const claimBuyTransferSwap = async (
 		else {
 
 			balance = await contractController.getBalance()
+
 			console.log( 'Finished swapping' )
 			console.log( `Balance: ${ balance } CRN` )
 
 		}
 
 	}
+
+	console.log( '====================' )
 
 }
 ```

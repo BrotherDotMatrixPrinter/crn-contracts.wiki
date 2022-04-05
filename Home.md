@@ -112,3 +112,8 @@ const claimBuyTransferSwap = async (
 ```
 After I confirm that everything is working, I'll probably add a DB for tracking transactions.
 Before that, I'm thinking of adding certain observable properties and a loading state to contract calls.
+
+Peak at the observables.
+```ts
+contractController.balance.addObserver( async data => console.log( data ) )
+```

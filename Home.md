@@ -121,6 +121,5 @@ contractController.balance.addObserver( async response => {
 	else if ( response.complete ) console.log( `Balance: ${ response.data } CRN` )
 	else console.log( 'Failed to load balance' )
 
-
 } )
 ```

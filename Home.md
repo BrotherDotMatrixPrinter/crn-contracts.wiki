@@ -8,6 +8,7 @@ This update moves all of the main functions to the ContractController class and 
 ```ts
 import { Env } from '../JsonImporter.js'
 import ContractController from './ContractController.js'
+
 export const claimBuyTransferSwap = async (
 
 	contractController: ContractController,

@@ -48,7 +48,7 @@ export const claimBuyTransferSwap = async (
 
 	}
 
-	while ( buy && ( typeof balance === 'number' && balance >= 20 ) ) {
+	while ( buy && balance >= 20 ) {
 
 		console.log( 'Buying node...' )
 
@@ -67,7 +67,7 @@ export const claimBuyTransferSwap = async (
 
 	if ( transfer && balance >= Env.TRANSFER_LIMIT + Env.SWAP_AMOUNT ) {
 
-		const amount = ( balance as number ) - Env.SWAP_AMOUNT
+		const amount = balance - Env.SWAP_AMOUNT
 
 		console.log( 'Transferring...' )
 

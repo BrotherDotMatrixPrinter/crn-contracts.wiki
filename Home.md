@@ -111,6 +111,4 @@ const claimBuyTransferSwap = async (
 }
 ```
 After I confirm that everything is working, I'll probably add a DB for tracking transactions.
-Before that, I'm thinking of making certain properties observable.
-
-This will provide a big improvement for the way CRN balances (and CRO/WCRO balances in the future) are retrieved and how messages are sent to the console.
+Before that, I'm thinking of adding certain observable properties.

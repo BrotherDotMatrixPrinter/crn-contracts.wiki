@@ -1,49 +1,47 @@
-The newest update is up, here is a preview of what you can use:
+The newest update is up, work has begun on adding MongoDB support:
 ```ts
-import fs from 'fs'
-import ContractController from './ethers_util/ContractController.js'
-import { encryptPrivateKeys, decryptPrivateKeys, claimBuyTransferSwap } from './ethers_util/Functions.js'
+import { Schema, model as Model } from 'mongoose'
 
-// Encrypt plain text private keys and write to JSON
-fs.writeFileSync( 'PrivateKeys.json', JSON.stringify( encryptPrivateKeys( process.argv[ 2 ] || '' ) ), 'utf8' )
+const ClaimSchema = new Schema( {
 
-const privateKeys = decryptPrivateKeys( process.argv[ 2 ] || '' )
-const mainAddress = privateKeys.splice( 0, 1 )[ 0 ]
-
-if ( mainAddress === undefined ) {
-
-	console.log( 'No private keys found.' )
-	process.exit( 0 )
-
-}
-
-// Access to every wallet and full read/write permission for contract functions
-const contractControllers = privateKeys.map( privateKey => new ContractController( privateKey ) )
-const mainContractController = new ContractController( mainAddress )
-
-// Observables
-mainContractController.balance.addObserver( async response => {
-
-	// Loading/complete/fail states
-	if ( response.loading ) console.log( 'Loading balance...' )
-	else if ( response.complete ) console.log( `Balance: ${ response.data } CRN` )
-	else console.log( 'Failed to load balance' )
+	date: { type: String },
+	reward: { type: String }
 
 } )
 
-// Observables
-mainContractController.numberOfNodes.addObserver( async response => {
+export const ClaimModel = Model( 'Claims', ClaimSchema )
 
-	// Loading/complete/fail states
-	if ( response.loading ) console.log( 'Loading number of nodes...' )
-	else if ( response.complete ) console.log( `Number of nodes: ${ response.data }` )
-	else console.log( 'Failed to load number of nodes' )
+const BuySchema = new Schema( {
+
+	date: { type: String },
+	address: { type: String },
+	price: { type: String }
 
 } )
 
-// Implementation for simple flows
-for ( const contractController of contractControllers )
-	await claimBuyTransferSwap( contractController, mainAddress, true, true, true )
+export const BuyModel = Model( 'Buys', BuySchema )
 
-await claimBuyTransferSwap( mainContractController, mainAddress, true, true, false, true )
+const TransferSchema = new Schema( {
+
+	date: { type: String },
+	fromAddress: { type: String },
+	toAddress: { type: String },
+	token: { type: String },
+	amount: { type: String }
+
+} )
+
+export const TransferModel = Model( 'Transfers', TransferSchema )
+
+const SwapSchema = new Schema( {
+
+	date: { type: String },
+	address: { type: String },
+	fromToken: { type: String },
+	toToken: { type: String },
+	amount: { type: String }
+
+} )
+
+export const SwapModel = Model( 'Swaps', SwapSchema )
 ```

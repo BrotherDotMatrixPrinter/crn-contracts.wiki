@@ -1,4 +1,9 @@
-The newest update is up, work has begun on adding MongoDB support:
+The newest update is up, minor update.
+Removed claimBuyTransferSwap function to prepare for moving the project into a library instead of a standalone application.
+Renamed ethers_util to contract.
+Added repository in preparation for transaction logs.
+
+Work has begun on adding MongoDB support:
 ```ts
 import { Schema, model as Model } from 'mongoose'
 

@@ -3,6 +3,9 @@ Removed claimBuyTransferSwap function to prepare for moving the project into a l
 Renamed ethers_util to contract.
 Added repository in preparation for transaction logs.
 
+Eventually, the number of things exported/imported by the end user will boil down to a single class.
+This way, instead of using JSON for env variables and keys (and command line arguments for the password), the class constructor will take them as inputs which will make using this as a library a bit easier.
+
 Work has begun on adding MongoDB support:
 ```ts
 import { Schema, model as Model } from 'mongoose'
